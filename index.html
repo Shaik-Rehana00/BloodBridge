@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BloodBridge — Blood Bank Management System</title>
+  <meta name="description" content="BloodBridge: Blood Bank Resource Management System built with Python Flask, SQLite, HTML, and CSS.">
+  <meta property="og:title" content="BloodBridge — Blood Bank Management System">
+  <meta property="og:description" content="BloodBridge: Blood Bank Resource Management System built with Python Flask, SQLite, HTML, and CSS.">
+  <style>
+    :root {
+      --bg-canvas: #FFFFFF;
+      --bg-subtle: #F9FAFB;
+      --bg-rose: #FEF2F2;
+      --bg-rose-soft: #FFF5F5;
+      --border: #E5E7EB;
+      --border-strong: #D1D5DB;
+      --ink: #111827;
+      --ink-secondary: #374151;
+      --ink-muted: #6B7280;
+      --crimson: #B91C1C;
+      --crimson-dark: #991B1B;
+      --crimson-tint: #FEE2E2;
+      --green-ink: #166534;
+      --green-bg: #F0FDF4;
+      --green-border: #BBF7D0;
+      --amber-ink: #92400E;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+      --red-ink: #991B1B;
+      --red-bg: #FEF2F2;
+      --red-border: #FECACA;
+      --blue-ink: #1E40AF;
+      --blue-bg: #EFF6FF;
+      --blue-border: #BFDBFE;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--crimson);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--crimson);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Bar — Clean 3-Zone Header */
+    .topbar {
+      background-color: var(--bg-canvas);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      min-height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+      color: var(--crimson);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--crimson);
+      color: #FFFFFF;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .topnav a {
+      color: var(--ink-secondary);
+      font-size: 0.92rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 6px 2px;
+      border-bottom: 2px solid transparent;
+    }
+
+    .topnav a:hover,
+    .topnav a.active {
+      color: var(--crimson);
+      text-decoration: none;
+      border-bottom-color: var(--crimson);
+    }
+
+    .top-action {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 18px;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--crimson);
+      color: #FFFFFF;
+      border-color: var(--crimson);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--crimson-dark);
+      border-color: var(--crimson-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-canvas);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--ink-muted);
+    }
+
+    .btn-subtle-red {
+      background-color: var(--bg-rose);
+      color: var(--crimson-dark);
+      border-color: var(--red-border);
+    }
+
+    .btn-subtle-red:hover {
+      background-color: var(--crimson-tint);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Main Content */
+    main {
+      padding: 36px 0 64px;
+      min-height: calc(100vh - 140px);
+    }
+
+    /* Flash Alerts */
+    .flash-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .alert-success {
+      background-color: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+    }
+
+    .alert-error {
+      background-color: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-ink);
+    }
+
+    .alert-warning {
+      background-color: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-ink);
+    }
+
+    .alert-info {
+      background-color: var(--blue-bg);
+      border-color: var(--blue-border);
+      color: var(--blue-ink);
+    }
+
+    /* Typography & Headings */
+    .kicker {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--crimson);
+      margin: 0 0 10px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 3.6vw, 3rem);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      margin: 0 0 16px;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+
+    h3 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .lead {
+      font-size: 1.04rem;
+      color: var(--ink-secondary);
+      max-width: 62ch;
+      margin: 0 0 24px;
+    }
+
+    .help-text {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    /* Hero & Grids */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 36px;
+      align-items: stretch;
+      margin-bottom: 36px;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px 0;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    /* Panels */
+    .panel {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .panel-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .panel-rose {
+      background-color: var(--bg-rose-soft);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    /* KPI Metrics */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .kpi-label {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .kpi-note {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    /* Blood Stock Grid */
+    .stock-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .stock-cell {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      background-color: var(--bg-subtle);
+    }
+
+    .stock-cell.healthy {
+      background-color: var(--bg-canvas);
+      border-color: var(--border);
+    }
+
+    .stock-cell.warning {
+      background-color: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .stock-cell.critical {
+      background-color: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .stock-group {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--crimson-dark);
+    }
+
+    .stock-units {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 4px 0 2px;
+    }
+
+    .stock-state {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* Role Login Portals Section */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+
+    .portal-card {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .portal-card.featured {
+      background-color: var(--bg-rose-soft);
+      border-color: var(--red-border);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .split-dashboard {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Dashboard Header & Tabs */
+    .workspace-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .subnav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 6px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+    }
+
+    .subnav a {
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .subnav a:hover {
+      color: var(--ink);
+      background-color: #FFFFFF;
+      text-decoration: none;
+    }
+
+    .subnav a.active {
+      background-color: var(--crimson);
+      color: #FFFFFF;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background-color: var(--bg-canvas);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--bg-subtle);
+      font-weight: 600;
+      color: var(--ink-secondary);
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: #FAFAFA;
+    }
+
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* Status Labels */
+    .status-text {
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .status-healthy, .status-Approved, .status-Fulfilled, .status-Completed, .status-Available {
+      color: var(--green-ink);
+      background-color: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .status-warning, .status-Pending, .status-Scheduled, .status-Urgent, .status-Cooldown {
+      color: var(--amber-ink);
+      background-color: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .status-critical, .status-Rejected, .status-Critical, .status-Unavailable, .status-Cancelled {
+      color: var(--red-ink);
+      background-color: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .status-Normal, .status-Pledged {
+      color: var(--blue-ink);
+      background-color: var(--blue-bg);
+      border-color: var(--blue-border);
+    }
+
+    /* Forms */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--ink);
+      background-color: var(--bg-canvas);
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+    }
+
+    .auth-shell {
+      max-width: 560px;
+      margin: 12px auto 0;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .filter-bar .field {
+      min-width: 160px;
+    }
+
+    .inline-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .inline-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .inline-form input[type="text"] {
+      min-height: 34px;
+      padding: 5px 8px;
+      font-size: 0.82rem;
+      width: 140px;
+    }
+
+    .notification-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      background-color: var(--bg-canvas);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .notification-item.unread {
+      background-color: var(--bg-rose-soft);
+      border-color: var(--red-border);
+    }
+
+    .list-clean {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink-secondary);
+    }
+
+    .list-clean li {
+      margin-bottom: 8px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      padding: 24px 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .split-dashboard,
+      .two-col,
+      .three-col {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        flex-wrap: wrap;
+        padding: 12px 0;
+        gap: 12px;
+      }
+
+      .stock-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .kpi-grid,
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5C12 2.5 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.5-6-11.5z"/>
+          </svg>
+        </span>
+        <span>BloodBridge</span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary Navigation">
+        {% if current_user and current_user.role == 'admin' %}
+          <a href="{{ url_for('admin_dashboard', tab='overview') }}" class="{% if active_page == 'admin_dashboard' and tab == 'overview' %}active{% endif %}">Overview</a>
+          <a href="{{ url_for('admin_dashboard', tab='inventory') }}" class="{% if active_page == 'admin_dashboard' and tab == 'inventory' %}active{% endif %}">Inventory</a>
+          <a href="{{ url_for('admin_dashboard', tab='requests') }}" class="{% if active_page == 'admin_dashboard' and tab == 'requests' %}active{% endif %}">Requests</a>
+          <a href="{{ url_for('admin_dashboard', tab='donors') }}" class="{% if active_page == 'admin_dashboard' and tab == 'donors' %}active{% endif %}">Donors</a>
+          <a href="{{ url_for('admin_dashboard', tab='donations') }}" class="{% if active_page == 'admin_dashboard' and tab == 'donations' %}active{% endif %}">Donations</a>
+          <a href="{{ url_for('admin_dashboard', tab='notifications') }}" class="{% if active_page == 'admin_dashboard' and tab == 'notifications' %}active{% endif %}">
+            Alerts{% if unread_count > 0 %} ({{ unread_count }}){% endif %}
+          </a>
+        {% elif current_user %}
+          <a href="{{ url_for('home') }}" class="{% if active_page == 'home' %}active{% endif %}">Home</a>
+          <a href="{{ url_for('dashboard', tab='overview') }}" class="{% if active_page == 'dashboard' and tab == 'overview' %}active{% endif %}">Dashboard</a>
+          {% if current_user.role == 'donor' %}
+            <a href="{{ url_for('dashboard', tab='requests') }}" class="{% if active_page == 'dashboard' and tab == 'requests' %}active{% endif %}">Urgent Need</a>
+            <a href="{{ url_for('dashboard', tab='donations') }}" class="{% if active_page == 'dashboard' and tab == 'donations' %}active{% endif %}">Donations</a>
+          {% else %}
+            <a href="{{ url_for('dashboard', tab='requests') }}" class="{% if active_page == 'dashboard' and tab == 'requests' %}active{% endif %}">Blood Requests</a>
+          {% endif %}
+          <a href="{{ url_for('dashboard', tab='notifications') }}" class="{% if active_page == 'dashboard' and tab == 'notifications' %}active{% endif %}">
+            Alerts{% if unread_count > 0 %} ({{ unread_count }}){% endif %}
+          </a>
+        {% else %}
+          <a href="{{ url_for('home') }}" class="{% if active_page == 'home' %}active{% endif %}">Home</a>
+          <a href="{{ url_for('home') }}#donation-info">Blood Donation</a>
+          <a href="{{ url_for('home') }}#emergency">Emergency Requests</a>
+          <a href="{{ url_for('login', role='donor') }}" class="{% if active_page == 'login' and selected_role == 'donor' %}active{% endif %}">Donor Login</a>
+          <a href="{{ url_for('login', role='recipient') }}" class="{% if active_page == 'login' and selected_role == 'recipient' %}active{% endif %}">Recipient Login</a>
+        {% endif %}
+      </nav>
+
+      <div class="top-action">
+        {% if current_user %}
+          <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-secondary">Sign Out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('register') }}" class="btn btn-primary">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" role="status" aria-live="polite">
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}">
+                <span>{{ msg }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {# =================================================================== #}
+      {# PUBLIC HOMEPAGE: DONOR & RECIPIENT ONLY (NO ADMIN ACCESS SHOWN)     #}
+      {# =================================================================== #}
+      {% if active_page == 'home' %}
+        <section class="hero-grid">
+          <div class="hero-copy">
+            <p class="kicker">Clinical Blood Bank Network</p>
+            <h1>Every donation bridges a critical care gap between donors and hospitals.</h1>
+            <p class="lead">
+              BloodBridge helps voluntary donors schedule life-saving contributions and enables hospital recipients to request verified blood units with real-time stock visibility.
+            </p>
+            <div class="hero-actions">
+              {% if current_user and current_user.role == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary">Open Administrator Dashboard</a>
+              {% elif current_user %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Open {{ current_user.role|title }} Dashboard</a>
+              {% else %}
+                <a href="{{ url_for('login', role='donor') }}" class="btn btn-primary">Donor Login / Register</a>
+                <a href="{{ url_for('login', role='recipient') }}" class="btn btn-secondary">Recipient Login / Register</a>
+              {% endif %}
+            </div>
+            <div class="meta-line">
+              <span>Live 8-Group Stock Transparency</span>
+              <span aria-hidden="true">·</span>
+              <span>Priority Emergency Triage</span>
+              <span aria-hidden="true">·</span>
+              <span>Verified Donation Tracking</span>
+            </div>
+          </div>
+
+          <div class="panel" id="stock">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; gap:12px;">
+              <div>
+                <h2 style="margin:0;">Current Blood Inventory</h2>
+                <p class="help-text">Live unit counts across all 8 ABO/Rh groups</p>
+              </div>
+              <span class="tabular" style="font-weight:700; color:var(--crimson);">{{ total_units }} total units</span>
+            </div>
+            <div class="stock-grid">
+              {% for item in inventory %}
+                <div class="stock-cell {{ item.stock_level }}">
+                  <div class="stock-group">{{ item.blood_group }}</div>
+                  <div class="stock-units tabular">{{ item.units_available }}</div>
+                  <div class="stock-state">{{ item.stock_status }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+
+        <section class="kpi-grid" aria-label="Operational Summary">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Units Stored</div>
+            <div class="kpi-value tabular">{{ total_units }}</div>
+            <div class="kpi-note">Across 8 standardized blood groups</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Available Donors</div>
+            <div class="kpi-value tabular">{{ available_donors_count }}</div>
+            <div class="kpi-note">Out of {{ total_donors_count }} registered donor(s)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Pending Requests</div>
+            <div class="kpi-value tabular">{{ pending_count }}</div>
+            <div class="kpi-note">In active clinical review</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Fulfilled Requests</div>
+            <div class="kpi-value tabular">{{ fulfilled_count }}</div>
+            <div class="kpi-note">Dispatched to hospital wards</div>
+          </div>
+        </section>
+
+        <section id="portals" style="margin-bottom: 36px;">
+          <div class="section-head">
+            <div>
+              <p class="kicker" style="margin-bottom:4px;">Public Access Portals</p>
+              <h2 style="margin:0;">Choose Your BloodBridge Portal</h2>
+            </div>
+            <p class="help-text">Sign in or register as a voluntary blood donor or a hospital/patient recipient.</p>
+          </div>
+
+          <div class="two-col">
+            {# --- Donor Portal Card --- #}
+            <div class="portal-card featured" id="donor-portal">
+              <div>
+                <p class="kicker" style="margin-bottom:4px;">Voluntary Blood Contributors</p>
+                <h3>Donor Login &amp; Registration</h3>
+                <p class="help-text" style="margin-bottom:16px;">
+                  Toggle your donation availability, respond to urgent compatible blood alerts, schedule donation appointments, and review your verified donation history.
+                </p>
+                {% if current_user and current_user.role == 'donor' %}
+                  <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-full">Go to Donor Dashboard</a>
+                {% elif not current_user %}
+                  <form method="post" action="{{ url_for('login') }}" class="form-stack">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="expected_role" value="donor">
+                    <div class="field">
+                      <label for="home_donor_email">Donor Email</label>
+                      <input id="home_donor_email" name="email" type="email" required autocomplete="email" placeholder="donor@example.org">
+                    </div>
+                    <div class="field">
+                      <label for="home_donor_pw">Password</label>
+                      <input id="home_donor_pw" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Sign In as Donor</button>
+                  </form>
+                {% else %}
+                  <p class="help-text">Currently signed in as {{ current_user.role|title }}. Sign out to switch accounts.</p>
+                {% endif %}
+              </div>
+              {% if not current_user %}
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--red-border);">
+                  <span class="help-text">First time donating with BloodBridge?</span>
+                  <a href="{{ url_for('register', role='donor') }}" class="btn btn-secondary btn-sm">Register as Donor</a>
+                </div>
+              {% endif %}
+            </div>
+
+            {# --- Recipient Portal Card --- #}
+            <div class="portal-card" id="recipient-portal">
+              <div>
+                <p class="kicker" style="margin-bottom:4px;">Hospitals, Clinics &amp; Patients</p>
+                <h3>Recipient Login &amp; Registration</h3>
+                <p class="help-text" style="margin-bottom:16px;">
+                  Inspect real-time unit availability across all 8 ABO/Rh groups, submit normal or critical blood requests, and track allocation approvals.
+                </p>
+                {% if current_user and current_user.role == 'recipient' %}
+                  <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-full">Go to Recipient Dashboard</a>
+                {% elif not current_user %}
+                  <form method="post" action="{{ url_for('login') }}" class="form-stack">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="expected_role" value="recipient">
+                    <div class="field">
+                      <label for="home_rec_email">Recipient Email</label>
+                      <input id="home_rec_email" name="email" type="email" required autocomplete="email" placeholder="coordinator@hospital.org">
+                    </div>
+                    <div class="field">
+                      <label for="home_rec_pw">Password</label>
+                      <input id="home_rec_pw" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Sign In as Recipient</button>
+                  </form>
+                {% else %}
+                  <p class="help-text">Currently signed in as {{ current_user.role|title }}. Sign out to switch accounts.</p>
+                {% endif %}
+              </div>
+              {% if not current_user %}
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--border);">
+                  <span class="help-text">Need to request blood units?</span>
+                  <a href="{{ url_for('register', role='recipient') }}" class="btn btn-secondary btn-sm">Register as Recipient</a>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </section>
+
+        <section id="donation-info" style="margin-bottom: 36px;">
+          <div class="section-head">
+            <div>
+              <p class="kicker" style="margin-bottom:4px;">Clinical Guidance</p>
+              <h2 style="margin:0;">Blood Donation Information</h2>
+            </div>
+            <p class="help-text">Safe, screened donation standards across component types and compatibility groups.</p>
+          </div>
+          <div class="three-col" style="margin-bottom:0;">
+            <div class="panel">
+              <h3>Eligibility &amp; Screening</h3>
+              <p class="help-text" style="margin-bottom:12px;">
+                Donors should be in good general health, meet local age and weight minimums, and pass pre-donation hemoglobin and blood pressure checks.
+              </p>
+              <ul class="list-clean">
+                <li>Whole blood interval: 56 days between sessions.</li>
+                <li>Hydration and a balanced meal recommended beforehand.</li>
+                <li>Self-update availability anytime from your Donor Dashboard.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>Supported Component Types</h3>
+              <p class="help-text" style="margin-bottom:12px;">
+                Every scheduled donation can be tracked by clinical component to match surgical, trauma, and oncology needs.
+              </p>
+              <ul class="list-clean">
+                <li><strong>Whole Blood</strong> &amp; <strong>Packed RBC</strong> for trauma and anemia.</li>
+                <li><strong>Platelets</strong> for surgical hemostasis and oncology care.</li>
+                <li><strong>Fresh Frozen Plasma</strong> for coagulation support.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>ABO &amp; Rh Compatibility</h3>
+              <p class="help-text" style="margin-bottom:12px;">
+                BloodBridge automatically matches urgent recipient requests to compatible voluntary donors based on red-cell compatibility.
+              </p>
+              <ul class="list-clean">
+                <li><strong>O-</strong> is the universal red-cell emergency donor.</li>
+                <li><strong>AB+</strong> recipients can receive red cells from any ABO/Rh group.</li>
+                <li>Compatible alerts notify matching available donors right away.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-rose" id="emergency">
+          <div class="two-col" style="align-items:center;">
+            <div>
+              <p class="kicker" style="margin-bottom:4px;">24/7 Priority Triage</p>
+              <h2>Emergency Blood Request Coordination</h2>
+              <p class="lead" style="font-size:0.98rem; margin-bottom:16px;">
+                Hospitals and surgical wards facing acute shortages can submit <strong>Urgent</strong> or <strong>Critical</strong> blood requests. Critical submissions immediately alert blood bank coordinators and compatible available donors.
+              </p>
+              <ul class="list-clean">
+                <li>Priority levels: Normal, Urgent, and Critical triage queuing.</li>
+                <li>Atomic unit allocation prevents over-promising limited cold-vault stock.</li>
+                <li>Direct donor pledge mobilization when stock runs low.</li>
+              </ul>
+            </div>
+            <div class="panel" style="background-color:#FFFFFF;">
+              <h3>Immediate Emergency Actions</h3>
+              <p class="help-text" style="margin-bottom:16px;">
+                Sign in to submit a priority hospital request or pledge an emergency donation.
+              </p>
+              <div class="form-stack">
+                <a href="{{ url_for('login', role='recipient') }}" class="btn btn-primary btn-full">Submit Emergency Blood Request (Recipient Login)</a>
+                <a href="{{ url_for('register', role='recipient') }}" class="btn btn-secondary btn-full">Register New Hospital / Recipient Account</a>
+                <a href="{{ url_for('login', role='donor') }}" class="btn btn-subtle-red btn-full">Respond as a Compatible Donor (Donor Login)</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      {# =================================================================== #}
+      {# PUBLIC LOGIN VIEW (DONOR & RECIPIENT ONLY)                          #}
+      {# =================================================================== #}
+      {% elif active_page == 'login' %}
+        <div class="auth-shell">
+          <div class="panel">
+            <h2>
+              {% if selected_role == 'donor' %}
+                Donor Sign In
+              {% elif selected_role == 'recipient' %}
+                Recipient Sign In
+              {% else %}
+                Donor &amp; Recipient Sign In
+              {% endif %}
+            </h2>
+            <p class="help-text" style="margin-bottom:18px;">
+              Choose your portal role below and sign in with your registered email and password.
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+              <a href="{{ url_for('login', role='donor') }}" class="btn btn-sm {% if selected_role == 'donor' %}btn-primary{% else %}btn-secondary{% endif %}">Donor Portal</a>
+              <a href="{{ url_for('login', role='recipient') }}" class="btn btn-sm {% if selected_role == 'recipient' %}btn-primary{% else %}btn-secondary{% endif %}">Recipient Portal</a>
+            </div>
+            <form method="post" action="{{ url_for('login') }}" class="form-stack">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              {% if selected_role in ['donor', 'recipient'] %}
+                <input type="hidden" name="expected_role" value="{{ selected_role }}">
+              {% endif %}
+              <div class="field">
+                <label for="login_email">Email Address</label>
+                <input id="login_email" name="email" type="email" value="{{ form_email|default('') }}" required autocomplete="email" placeholder="name@hospital.org">
+              </div>
+              <div class="field">
+                <label for="login_password">Password</label>
+                <input id="login_password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+              </div>
+              <button type="submit" class="btn btn-primary">
+                {% if selected_role in ['donor', 'recipient'] %}Sign In as {{ selected_role|title }}{% else %}Sign In{% endif %}
+              </button>
+            </form>
+            <p class="help-text" style="margin-top:16px;">
+              New to BloodBridge? <a href="{{ url_for('register', role=selected_role or 'donor') }}">Create a Donor or Recipient account</a>.
+            </p>
+          </div>
+        </div>
+
+      {# =================================================================== #}
+      {# PUBLIC REGISTRATION VIEW (DONOR & RECIPIENT ONLY)                   #}
+      {# =================================================================== #}
+      {% elif active_page == 'register' %}
+        <div class="auth-shell">
+          <div class="panel">
+            <h2>Create a Donor or Recipient Account</h2>
+            <p class="help-text" style="margin-bottom:18px;">
+              Register as a voluntary blood donor or a hospital/patient recipient to access your BloodBridge dashboard.
+            </p>
+            <form method="post" action="{{ url_for('register') }}" class="form-stack">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <div class="form-row">
+                <div class="field">
+                  <label for="reg_name">Full Name</label>
+                  <input id="reg_name" name="full_name" type="text" required minlength="2" maxlength="100" value="{{ form_data.get('full_name', '') }}" placeholder="Dr. Maya Lin">
+                </div>
+                <div class="field">
+                  <label for="reg_email">Email Address</label>
+                  <input id="reg_email" name="email" type="email" required value="{{ form_data.get('email', '') }}" placeholder="maya.lin@clinic.org">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="reg_role">Account Role</label>
+                  <select id="reg_role" name="role" required>
+                    {% if form_data.get('role', 'donor') == 'donor' %}
+                      <option value="donor" selected>Donor (Donate Blood &amp; Track History)</option>
+                    {% else %}
+                      <option value="donor">Donor (Donate Blood &amp; Track History)</option>
+                    {% endif %}
+                    {% if form_data.get('role') == 'recipient' %}
+                      <option value="recipient" selected>Recipient (Request Blood Units)</option>
+                    {% else %}
+                      <option value="recipient">Recipient (Request Blood Units)</option>
+                    {% endif %}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="reg_bg">Blood Group</label>
+                  <select id="reg_bg" name="blood_group" required>
+                    {% for bg in blood_groups %}
+                      {% if form_data.get('blood_group') == bg %}
+                        <option value="{{ bg }}" selected>{{ bg }}</option>
+                      {% else %}
+                        <option value="{{ bg }}">{{ bg }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="reg_phone">Phone Number</label>
+                  <input id="reg_phone" name="phone" type="text" required minlength="7" maxlength="20" value="{{ form_data.get('phone', '') }}" placeholder="+1 555 234 5678">
+                </div>
+                <div class="field">
+                  <label for="reg_city">City / Clinical Region</label>
+                  <input id="reg_city" name="city" type="text" required minlength="2" maxlength="80" value="{{ form_data.get('city', '') }}" placeholder="Boston">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="reg_pw">Password (min 8 chars)</label>
+                  <input id="reg_pw" name="password" type="password" required minlength="8" autocomplete="new-password">
+                </div>
+                <div class="field">
+                  <label for="reg_pw2">Confirm Password</label>
+                  <input id="reg_pw2" name="confirm_password" type="password" required minlength="8" autocomplete="new-password">
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Create Account</button>
+            </form>
+            <p class="help-text" style="margin-top:16px;">
+              Already registered? <a href="{{ url_for('login') }}">Sign in to your Donor or Recipient account</a>.
+            </p>
+          </div>
+        </div>
+
+      {# =================================================================== #}
+      {# DEDICATED ADMIN LOGIN VIEW (/admin/login ONLY)                      #}
+      {# =================================================================== #}
+      {% elif active_page == 'admin_login' %}
+        <div class="auth-shell">
+          <div class="panel-rose">
+            <p class="kicker" style="margin-bottom:4px;">Restricted Staff Portal</p>
+            {% if admin_exists %}
+              <h2>Administrator Sign In</h2>
+              <p class="help-text" style="margin-bottom:18px;">
+                Authorized BloodBridge administrators only. Sign in to access inventory controls, request approvals, and donation verification.
+              </p>
+              <form method="post" action="{{ url_for('admin_login') }}" class="form-stack">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="login">
+                <div class="field">
+                  <label for="adm_email">Administrator Email</label>
+                  <input id="adm_email" name="email" type="email" value="{{ form_email|default('') }}" required autocomplete="email" placeholder="admin@bloodbridge.org">
+                </div>
+                <div class="field">
+                  <label for="adm_pw">Password</label>
+                  <input id="adm_pw" name="password" type="password" required autocomplete="current-password" placeholder="Enter administrator password">
+                </div>
+                <button type="submit" class="btn btn-primary">Sign In to Admin Dashboard</button>
+              </form>
+            {% else %}
+              <h2>Initial Administrator Setup</h2>
+              <p class="help-text" style="margin-bottom:18px;">
+                No administrator account has been configured in SQLite yet. Create the single authorized administrator account below to unlock the Admin Dashboard.
+              </p>
+              <form method="post" action="{{ url_for('admin_login') }}" class="form-stack">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="setup">
+                <div class="field">
+                  <label for="adm_setup_name">Administrator Name</label>
+                  <input id="adm_setup_name" name="full_name" type="text" value="{{ form_name|default('') }}" required minlength="2" maxlength="100" placeholder="Chief Medical Coordinator">
+                </div>
+                <div class="field">
+                  <label for="adm_setup_email">Administrator Email</label>
+                  <input id="adm_setup_email" name="email" type="email" value="{{ form_email|default('') }}" required autocomplete="email" placeholder="admin@bloodbridge.org">
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="adm_setup_pw">Password (min 8 chars)</label>
+                    <input id="adm_setup_pw" name="password" type="password" required minlength="8" autocomplete="new-password">
+                  </div>
+                  <div class="field">
+                    <label for="adm_setup_pw2">Confirm Password</label>
+                    <input id="adm_setup_pw2" name="confirm_password" type="password" required minlength="8" autocomplete="new-password">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Initialize Administrator Account</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+      {# =================================================================== #}
+      {# SEPARATE ADMIN DASHBOARD (/admin/dashboard)                         #}
+      {# =================================================================== #}
+      {% elif active_page == 'admin_dashboard' %}
+        <div class="workspace-head">
+          <div>
+            <p class="kicker" style="margin-bottom:4px;">Administrator Operations Center</p>
+            <h2 style="margin:0;">{{ current_user.full_name }}</h2>
+            <p class="help-text" style="margin-top:4px;">
+              {{ current_user.email }} · Blood Bank Administration
+            </p>
+          </div>
+          <div class="meta-line">
+            <span>Unread Alerts: <strong class="tabular">{{ unread_count }}</strong></span>
+          </div>
+        </div>
+
+        <nav class="subnav" aria-label="Admin Sections">
+          <a href="{{ url_for('admin_dashboard', tab='overview') }}" class="{% if tab == 'overview' %}active{% endif %}">Overview</a>
+          <a href="{{ url_for('admin_dashboard', tab='inventory') }}" class="{% if tab == 'inventory' %}active{% endif %}">Inventory</a>
+          <a href="{{ url_for('admin_dashboard', tab='requests') }}" class="{% if tab == 'requests' %}active{% endif %}">Requests ({{ pending_requests_count }})</a>
+          <a href="{{ url_for('admin_dashboard', tab='donors') }}" class="{% if tab == 'donors' %}active{% endif %}">Donors ({{ all_donors|length }})</a>
+          <a href="{{ url_for('admin_dashboard', tab='donations') }}" class="{% if tab == 'donations' %}active{% endif %}">Donations</a>
+          <a href="{{ url_for('admin_dashboard', tab='notifications') }}" class="{% if tab == 'notifications' %}active{% endif %}">Notifications ({{ unread_count }})</a>
+        </nav>
+
+          {% if tab == 'overview' %}
+            <section class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Total Inventory Units</div>
+                <div class="kpi-value tabular">{{ total_units }}</div>
+                <div class="kpi-note">{{ low_stock_groups|length }} blood group(s) low/empty</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Pending Blood Requests</div>
+                <div class="kpi-value tabular">{{ pending_requests_count }}</div>
+                <div class="kpi-note">Total requests logged: {{ requests_list|length }}</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Available Donors</div>
+                <div class="kpi-value tabular">{{ available_donors_count }}</div>
+                <div class="kpi-note">Out of {{ all_donors|length }} registered donors</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Recorded Donations</div>
+                <div class="kpi-value tabular">{{ donations|length }}</div>
+                <div class="kpi-note">{{ recipients|length }} registered recipient(s)</div>
+              </div>
+            </section>
+
+            <div class="split-dashboard">
+              <div class="panel">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                  <h3 style="margin:0;">Blood Stock Matrix</h3>
+                  <a href="{{ url_for('admin_dashboard', tab='inventory') }}" class="btn btn-secondary btn-sm">Manage Stock</a>
+                </div>
+                <div class="stock-grid">
+                  {% for item in inventory %}
+                    <div class="stock-cell {{ item.stock_level }}">
+                      <div class="stock-group">{{ item.blood_group }}</div>
+                      <div class="stock-units tabular">{{ item.units_available }}</div>
+                      <div class="stock-state">{{ item.stock_status }}</div>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="panel-rose">
+                <h3>Low &amp; Empty Stock Watchlist</h3>
+                {% if low_stock_groups %}
+                  <ul class="list-clean" style="margin-top:10px;">
+                    {% for item in low_stock_groups %}
+                      <li>
+                        <strong>{{ item.blood_group }}</strong> — <span class="tabular">{{ item.units_available }}</span> unit(s)
+                        (Threshold: <span class="tabular">{{ item.minimum_threshold }}</span>) · {{ item.stock_status }}
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% else %}
+                  <p class="help-text">All 8 blood groups meet or exceed minimum threshold levels.</p>
+                {% endif %}
+                <div style="margin-top:16px;">
+                  <a href="{{ url_for('admin_dashboard', tab='requests') }}" class="btn btn-primary btn-sm">Review Pending Requests</a>
+                </div>
+              </div>
+            </div>
+
+          {% elif tab == 'inventory' %}
+            <div class="split-dashboard">
+              <div class="panel">
+                <h3>Blood Bank Inventory Ledger</h3>
+                <p class="help-text" style="margin-bottom:14px;">
+                  Real-time inventory across all 8 ABO/Rh groups. Approving a request deducts units atomically.
+                </p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Group</th>
+                        <th class="num-col">Units</th>
+                        <th class="num-col">Min Threshold</th>
+                        <th>Status</th>
+                        <th>Location</th>
+                        <th>Last Updated</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for item in inventory %}
+                        <tr>
+                          <td><strong>{{ item.blood_group }}</strong></td>
+                          <td class="num-col"><strong>{{ item.units_available }}</strong></td>
+                          <td class="num-col">{{ item.minimum_threshold }}</td>
+                          <td><span class="status-text status-{{ item.stock_level }}">{{ item.stock_status }}</span></td>
+                          <td>{{ item.storage_location }}</td>
+                          <td>
+                            <div>{{ item.last_updated_at }}</div>
+                            <div class="help-text">{{ item.last_updated_by }}{% if item.notes %} · {{ item.notes }}{% endif %}</div>
+                          </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel">
+                <h3>Update Inventory Units</h3>
+                <p class="help-text" style="margin-bottom:14px;">
+                  Restock units, record wastage deductions, or update threshold alerts.
+                </p>
+                <form method="post" action="{{ url_for('update_inventory') }}" class="form-stack">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="inv_bg">Blood Group</label>
+                      <select id="inv_bg" name="blood_group" required>
+                        {% for bg in blood_groups %}
+                          <option value="{{ bg }}">{{ bg }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="inv_op">Operation</label>
+                      <select id="inv_op" name="operation" required>
+                        <option value="add">Add Units (+)</option>
+                        <option value="deduct">Deduct Units (-)</option>
+                        <option value="set">Set Exact Total (=)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="inv_units">Units</label>
+                      <input id="inv_units" name="units" type="number" min="0" max="5000" value="5" required>
+                    </div>
+                    <div class="field">
+                      <label for="inv_thresh">Minimum Threshold</label>
+                      <input id="inv_thresh" name="minimum_threshold" type="number" min="1" max="500" value="5" required>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="inv_loc">Storage Location</label>
+                    <input id="inv_loc" name="storage_location" type="text" value="Main Cold Vault" required maxlength="80">
+                  </div>
+                  <div class="field">
+                    <label for="inv_notes">Audit Note</label>
+                    <input id="inv_notes" name="notes" type="text" placeholder="Batch verified or cold-chain restock" maxlength="160">
+                  </div>
+                  <button type="submit" class="btn btn-primary">Apply Inventory Update</button>
+                </form>
+              </div>
+            </div>
+
+          {% elif tab == 'requests' %}
+            <div class="panel">
+              <h3>Blood Request Approval Queue</h3>
+              <p class="help-text" style="margin-bottom:14px;">
+                Approving a pending request verifies available units and deducts them from inventory atomically.
+              </p>
+
+              <form method="get" action="{{ url_for('admin_dashboard') }}" class="filter-bar">
+                <input type="hidden" name="tab" value="requests">
+                <div class="field">
+                  <label for="f_req_status">Filter by Status</label>
+                  <select id="f_req_status" name="req_status">
+                    <option value="">All Statuses</option>
+                    {% for st in ['Pending', 'Approved', 'Fulfilled', 'Rejected', 'Cancelled'] %}
+                      {% if filters.req_status == st %}
+                        <option value="{{ st }}" selected>{{ st }}</option>
+                      {% else %}
+                        <option value="{{ st }}">{{ st }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f_req_urg">Filter by Urgency</label>
+                  <select id="f_req_urg" name="req_urgency">
+                    <option value="">All Urgencies</option>
+                    {% for u in urgency_levels %}
+                      {% if filters.req_urgency == u %}
+                        <option value="{{ u }}" selected>{{ u }}</option>
+                      {% else %}
+                        <option value="{{ u }}">{{ u }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Apply Filters</button>
+                <a href="{{ url_for('admin_dashboard', tab='requests') }}" class="btn btn-secondary btn-sm">Reset</a>
+              </form>
+
+              {% if requests_list %}
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Request ID</th>
+                        <th>Recipient &amp; Facility</th>
+                        <th>Group</th>
+                        <th class="num-col">Units</th>
+                        <th class="num-col">In Stock</th>
+                        <th>Urgency</th>
+                        <th>Status</th>
+                        <th>Decision Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for req in requests_list %}
+                        {% set stock_item = inventory_map.get(req.blood_group) %}
+                        <tr>
+                          <td>
+                            <div class="tabular"><strong>{{ req.id }}</strong></div>
+                            <div class="help-text">{{ req.created_at }}</div>
+                          </td>
+                          <td>
+                            <div><strong>{{ req.hospital_name }}</strong></div>
+                            <div class="help-text">{{ req.recipient_name }} ({{ req.recipient_email }})</div>
+                            {% if req.clinical_notes %}
+                              <div class="help-text">Note: {{ req.clinical_notes }}</div>
+                            {% endif %}
+                          </td>
+                          <td>
+                            <strong>{{ req.blood_group }}</strong>
+                            <div class="help-text">Compat: {{ compatible_donors[req.blood_group]|join(', ') }}</div>
+                          </td>
+                          <td class="num-col"><strong>{{ req.units_requested }}</strong></td>
+                          <td class="num-col">{{ stock_item.units_available if stock_item else 0 }}</td>
+                          <td><span class="status-text status-{{ req.urgency }}">{{ req.urgency }}</span></td>
+                          <td>
+                            <span class="status-text status-{{ req.status }}">{{ req.status }}</span>
+                            {% if req.decision_note %}
+                              <div class="help-text" style="margin-top:4px;">{{ req.decision_note }}</div>
+                            {% endif %}
+                          </td>
+                          <td>
+                            {% if req.status == 'Pending' %}
+                              <div class="inline-actions">
+                                <form method="post" action="{{ url_for('approve_request', req_id=req.id) }}" class="inline-form">
+                                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                  <input type="text" name="decision_note" placeholder="Approval note (optional)">
+                                  <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+                                </form>
+                                <form method="post" action="{{ url_for('reject_request', req_id=req.id) }}" class="inline-form">
+                                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                  <input type="text" name="decision_note" placeholder="Rejection reason">
+                                  <button type="submit" class="btn btn-subtle-red btn-sm">Reject</button>
+                                </form>
+                              </div>
+                            {% elif req.status == 'Approved' %}
+                              <form method="post" action="{{ url_for('fulfill_request', req_id=req.id) }}" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="text" name="decision_note" placeholder="Dispatch note">
+                                <button type="submit" class="btn btn-secondary btn-sm">Mark Fulfilled</button>
+                              </form>
+                            {% else %}
+                              <span class="help-text">Reviewed by {{ req.reviewed_by or 'System' }}</span>
+                            {% endif %}
+                          </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <p class="help-text">No blood requests match the selected filters.</p>
+              {% endif %}
+            </div>
+
+          {% elif tab == 'donors' %}
+            <div class="panel" style="margin-bottom:24px;">
+              <h3>Registered Donors &amp; Availability Directory</h3>
+              <form method="get" action="{{ url_for('admin_dashboard') }}" class="filter-bar">
+                <input type="hidden" name="tab" value="donors">
+                <div class="field">
+                  <label for="f_dbg">Blood Group</label>
+                  <select id="f_dbg" name="donor_bg">
+                    <option value="">All Groups</option>
+                    {% for bg in blood_groups %}
+                      {% if filters.donor_bg == bg %}
+                        <option value="{{ bg }}" selected>{{ bg }}</option>
+                      {% else %}
+                        <option value="{{ bg }}">{{ bg }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f_davail">Availability</label>
+                  <select id="f_davail" name="donor_avail">
+                    <option value="">All States</option>
+                    {% for av in availability_states %}
+                      {% if filters.donor_avail == av %}
+                        <option value="{{ av }}" selected>{{ av }}</option>
+                      {% else %}
+                        <option value="{{ av }}">{{ av }}</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Filter Donors</button>
+                <a href="{{ url_for('admin_dashboard', tab='donors') }}" class="btn btn-secondary btn-sm">Reset</a>
+              </form>
+
+              {% if donors %}
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Donor</th>
+                        <th>Blood Group</th>
+                        <th>Availability</th>
+                        <th>City</th>
+                        <th>Contact</th>
+                        <th class="num-col">Donations</th>
+                        <th>Last Donated</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for d in donors %}
+                        <tr>
+                          <td>
+                            <div><strong>{{ d.full_name }}</strong></div>
+                            <div class="help-text">{{ d.email }}</div>
+                          </td>
+                          <td><strong>{{ d.blood_group }}</strong></td>
+                          <td><span class="status-text status-{{ d.availability }}">{{ d.availability }}</span></td>
+                          <td>{{ d.city }}</td>
+                          <td class="tabular">{{ d.phone }}</td>
+                          <td class="num-col">{{ d.total_donations }}</td>
+                          <td class="tabular">{{ d.last_donation_date or '—' }}</td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <p class="help-text">No registered donors match the selected filters.</p>
+              {% endif %}
+            </div>
+
+            <div class="panel">
+              <h3>Donor Request Pledges</h3>
+              {% if pledges %}
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Pledge ID</th>
+                        <th>Request ID</th>
+                        <th>Donor</th>
+                        <th>Group</th>
+                        <th>City &amp; Phone</th>
+                        <th>Message</th>
+                        <th>Date</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for p in pledges %}
+                        <tr>
+                          <td class="tabular">{{ p.id }}</td>
+                          <td class="tabular">{{ p.request_id }}</td>
+                          <td><strong>{{ p.donor_name }}</strong></td>
+                          <td><strong>{{ p.donor_blood_group }}</strong></td>
+                          <td>{{ p.donor_city }} · <span class="tabular">{{ p.donor_phone }}</span></td>
+                          <td>{{ p.message }}</td>
+                          <td class="tabular">{{ p.created_at }}</td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <p class="help-text">No donor pledges have been submitted yet.</p>
+              {% endif %}
+            </div>
+
+          {% elif tab == 'donations' %}
+            <div class="split-dashboard">
+              <div class="panel">
+                <h3>Donation Ledger &amp; Verification</h3>
+                <p class="help-text" style="margin-bottom:14px;">
+                  Verifying a scheduled donation automatically adds units to the matching blood group inventory.
+                </p>
+                {% if donations %}
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>ID</th>
+                          <th>Donor</th>
+                          <th>Group</th>
+                          <th class="num-col">Units</th>
+                          <th>Component &amp; Center</th>
+                          <th>Date</th>
+                          <th>Status</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for don in donations %}
+                          <tr>
+                            <td class="tabular">{{ don.id }}</td>
+                            <td>
+                              <div><strong>{{ don.donor_name }}</strong></div>
+                              <div class="help-text">{{ don.donor_email }}</div>
+                            </td>
+                            <td><strong>{{ don.blood_group }}</strong></td>
+                            <td class="num-col">{{ don.units_donated }}</td>
+                            <td>
+                              <div>{{ don.component_type }}</div>
+                              <div class="help-text">{{ don.donation_center }}</div>
+                            </td>
+                            <td class="tabular">{{ don.donation_date }}</td>
+                            <td><span class="status-text status-{{ don.status }}">{{ don.status }}</span></td>
+                            <td>
+                              {% if don.status == 'Scheduled' %}
+                                <form method="post" action="{{ url_for('verify_donation', donation_id=don.id) }}">
+                                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                  <button type="submit" class="btn btn-primary btn-sm">Verify &amp; Stock</button>
+                                </form>
+                              {% else %}
+                                <span class="help-text">Verified by {{ don.verified_by or 'Admin' }}</span>
+                              {% endif %}
+                            </td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                {% else %}
+                  <p class="help-text">No donations recorded yet.</p>
+                {% endif %}
+              </div>
+
+              <div class="panel">
+                <h3>Record Completed Donation</h3>
+                {% if all_donors %}
+                  <form method="post" action="{{ url_for('record_donation') }}" class="form-stack">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="field">
+                      <label for="rec_donor">Select Donor</label>
+                      <select id="rec_donor" name="donor_id" required>
+                        {% for d in all_donors %}
+                          <option value="{{ d.id }}">{{ d.full_name }} ({{ d.blood_group }} · {{ d.city }})</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="form-row">
+                      <div class="field">
+                        <label for="rec_units">Units Donated</label>
+                        <input id="rec_units" name="units_donated" type="number" min="1" max="5" value="1" required>
+                      </div>
+                      <div class="field">
+                        <label for="rec_comp">Component Type</label>
+                        <select id="rec_comp" name="component_type" required>
+                          {% for c in component_types %}
+                            <option value="{{ c }}">{{ c }}</option>
+                          {% endfor %}
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="rec_center">Donation Center</label>
+                      <input id="rec_center" name="donation_center" type="text" value="BloodBridge Central Clinic" required maxlength="120">
+                    </div>
+                    <div class="field">
+                      <label for="rec_date">Donation Date (YYYY-MM-DD)</label>
+                      <input id="rec_date" name="donation_date" type="date" required>
+                    </div>
+                    <div class="field">
+                      <label for="rec_notes">Screening Notes</label>
+                      <input id="rec_notes" name="notes" type="text" placeholder="Hemoglobin and vitals passed" maxlength="200">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Record &amp; Add to Stock</button>
+                  </form>
+                {% else %}
+                  <p class="help-text">Register at least one Donor account before recording walk-in donations.</p>
+                {% endif %}
+              </div>
+            </div>
+
+          {% elif tab == 'notifications' %}
+            <div class="split-dashboard">
+              <div class="panel">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                  <h3 style="margin:0;">Administrator Alert Inbox</h3>
+                  {% if unread_count > 0 %}
+                    <form method="post" action="{{ url_for('mark_all_notifications_read') }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button type="submit" class="btn btn-secondary btn-sm">Mark All Read</button>
+                    </form>
+                  {% endif %}
+                </div>
+                {% if notifications %}
+                  <div class="form-stack">
+                    {% for n in notifications %}
+                      <div class="notification-item {% if not n.is_read %}unread{% endif %}">
+                        <div>
+                          <div style="font-weight:700;">{{ n.title }}</div>
+                          <div style="margin:4px 0; color:var(--ink-secondary);">{{ n.message }}</div>
+                          <div class="help-text">{{ n.created_at }}</div>
+                        </div>
+                        {% if not n.is_read %}
+                          <form method="post" action="{{ url_for('mark_notification_read', notif_id=n.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="btn btn-secondary btn-sm">Mark Read</button>
+                          </form>
+                        {% else %}
+                          <span class="help-text">Read</span>
+                        {% endif %}
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% else %}
+                  <p class="help-text">No notifications yet.</p>
+                {% endif %}
+              </div>
+
+              <div class="panel">
+                <h3>Broadcast Alert</h3>
+                <p class="help-text" style="margin-bottom:14px;">
+                  Send an in-app operational notification to registered users.
+                </p>
+                <form method="post" action="{{ url_for('send_broadcast_notification') }}" class="form-stack">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="b_aud">Audience</label>
+                      <select id="b_aud" name="audience" required>
+                        <option value="donors">All Donors</option>
+                        <option value="recipients">All Recipients</option>
+                        <option value="all">All Registered Users</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="b_cat">Priority Category</label>
+                      <select id="b_cat" name="category">
+                        <option value="info">Information</option>
+                        <option value="urgent">Urgent Shortage</option>
+                        <option value="warning">Advisory Warning</option>
+                        <option value="success">Operational Update</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="b_title">Alert Title</label>
+                    <input id="b_title" name="title" type="text" required minlength="3" maxlength="100" placeholder="O- Negative Donor Drive">
+                  </div>
+                  <div class="field">
+                    <label for="b_msg">Message</label>
+                    <textarea id="b_msg" name="message" required minlength="5" maxlength="400" placeholder="Details for donors or clinical coordinators..."></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Send Notification</button>
+                </form>
+              </div>
+            </div>
+          {% endif %}
+
+        {# ================================================================= #}
+        {# DONOR & RECIPIENT DASHBOARD SHELL                                 #}
+        {# ================================================================= #}
+      {% elif active_page == 'dashboard' %}
+        <div class="workspace-head">
+          <div>
+            <p class="kicker" style="margin-bottom:4px;">{{ dashboard_role|title }} Workspace</p>
+            <h2 style="margin:0;">{{ current_user.full_name }}</h2>
+            <p class="help-text" style="margin-top:4px;">
+              {{ current_user.email }} · Blood Group: <strong>{{ current_user.blood_group }}</strong> · Region: {{ current_user.city }}
+              {% if dashboard_role == 'donor' %}
+                · Status: <span class="status-text status-{{ current_user.availability }}">{{ current_user.availability }}</span>
+              {% endif %}
+            </p>
+          </div>
+          <div class="meta-line">
+            <span>Unread Alerts: <strong class="tabular">{{ unread_count }}</strong></span>
+          </div>
+        </div>
+
+        {% if dashboard_role == 'donor' %}
+          <nav class="subnav" aria-label="Donor Sections">
+            <a href="{{ url_for('dashboard', tab='overview') }}" class="{% if tab == 'overview' %}active{% endif %}">Overview</a>
+            <a href="{{ url_for('dashboard', tab='requests') }}" class="{% if tab == 'requests' %}active{% endif %}">Compatible Requests ({{ compatible_requests|length }})</a>
+            <a href="{{ url_for('dashboard', tab='donations') }}" class="{% if tab == 'donations' %}active{% endif %}">Donation History ({{ donations|length }})</a>
+            <a href="{{ url_for('dashboard', tab='notifications') }}" class="{% if tab == 'notifications' %}active{% endif %}">Notifications ({{ unread_count }})</a>
+            <a href="{{ url_for('dashboard', tab='profile') }}" class="{% if tab == 'profile' %}active{% endif %}">Profile &amp; Settings</a>
+          </nav>
+
+          {% if tab == 'overview' %}
+            <section class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Your Blood Group</div>
+                <div class="kpi-value" style="color:var(--crimson);">{{ current_user.blood_group }}</div>
+                <div class="kpi-note">Verified donor profile group</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Current Availability</div>
+                <div class="kpi-value" style="font-size:1.35rem;">{{ current_user.availability }}</div>
+                <div class="kpi-note">Visible to administrators</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Completed Donations</div>
+                <div class="kpi-value tabular">{{ current_user.total_donations }}</div>
+                <div class="kpi-note">Last: {{ current_user.last_donation_date or 'None recorded' }}</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Compatible Active Requests</div>
+                <div class="kpi-value tabular">{{ compatible_requests|length }}</div>
+                <div class="kpi-note">Matching {{ current_user.blood_group }} compatibility</div>
+              </div>
+            </section>
+
+            <div class="two-col">
+              <div class="panel">
+                <h3>Update Donor Availability</h3>
+                <p class="help-text" style="margin-bottom:14px;">
+                  Let BloodBridge coordinators know whether you can respond to urgent donation requests.
+                </p>
+                <form method="post" action="{{ url_for('update_donor_availability') }}" class="form-stack">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="next_tab" value="overview">
+                  <div class="field">
+                    <label for="avail_select">Availability Status</label>
+                    <select id="avail_select" name="availability" required>
+                      {% for av in availability_states %}
+                        {% if current_user.availability == av %}
+                          <option value="{{ av }}" selected>{{ av }}</option>
+                        {% else %}
+                          <option value="{{ av }}">{{ av }}</option>
+                        {% endif %}
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Save Availability</button>
+                </form>
+              </div>
+
+              <div class="panel">
+                <h3>Compatible Active Blood Requests</h3>
+                {% if compatible_requests %}
+                  <ul class="list-clean" style="margin-top:10px;">
+                    {% for r in compatible_requests[:5] %}
+                      <li>
+                        <strong>{{ r.blood_group }}</strong> ({{ r.units_requested }} units · {{ r.urgency }}) — {{ r.hospital_name }}
+                      </li>
+                    {% endfor %}
+                  </ul>
+                  <div style="margin-top:16px;">
+                    <a href="{{ url_for('dashboard', tab='requests') }}" class="btn btn-secondary btn-sm">View &amp; Pledge</a>
+                  </div>
+                {% else %}
+                  <p class="help-text">No active requests currently require your compatible blood type.</p>
+                {% endif %}
+              </div>
+            </div>
+
+          {% elif tab == 'requests' %}
+            <div class="panel">
+              <h3>Urgent &amp; Compatible Blood Requests</h3>
+              <p class="help-text" style="margin-bottom:14px;">
+                Requests shown below are clinically compatible with your blood group (<strong>{{ current_user.blood_group }}</strong>).
+              </p>
+              {% if compatible_requests %}
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Request ID</th>
+                        <th>Hospital / Clinic</th>
+                        <th>Needed Group</th>
+                        <th class="num-col">Units</th>
+                        <th>Urgency</th>
+                        <th>Status</th>
+                        <th>Pledge Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for req in compatible_requests %}
+                        <tr>
+                          <td class="tabular">{{ req.id }}</td>
+                          <td>
+                            <div><strong>{{ req.hospital_name }}</strong></div>
+                            {% if req.clinical_notes %}
+                              <div class="help-text">{{ req.clinical_notes }}</div>
+                            {% endif %}
+                          </td>
+                          <td><strong>{{ req.blood_group }}</strong></td>
+                          <td class="num-col">{{ req.units_requested }}</td>
+                          <td><span class="status-text status-{{ req.urgency }}">{{ req.urgency }}</span></td>
+                          <td><span class="status-text status-{{ req.status }}">{{ req.status }}</span></td>
+                          <td>
+                            {% if req.id in pledged_request_ids %}
+                              <span class="status-text status-Pledged">Pledged</span>
+                            {% else %}
+                              <form method="post" action="{{ url_for('pledge_donation', req_id=req.id) }}" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="text" name="message" placeholder="Availability note">
+                                <button type="submit" class="btn btn-primary btn-sm">Pledge to Donate</button>
+                              </form>
+                            {% endif %}
+                          </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <p class="help-text">No active requests currently match your compatible blood group.</p>
+              {% endif %}
+            </div>
+
+          {% elif tab == 'donations' %}
+            <div class="split-dashboard">
+              <div class="panel">
+                <h3>Your Donation History</h3>
+                {% if donations %}
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Donation ID</th>
+                          <th>Date</th>
+                          <th>Center</th>
+                          <th>Component</th>
+                          <th class="num-col">Units</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for don in donations %}
+                          <tr>
+                            <td class="tabular">{{ don.id }}</td>
+                            <td class="tabular">{{ don.donation_date }}</td>
+                            <td>{{ don.donation_center }}</td>
+                            <td>{{ don.component_type }}</td>
+                            <td class="num-col">{{ don.units_donated }}</td>
+                            <td><span class="status-text status-{{ don.status }}">{{ don.status }}</span></td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                {% else %}
+                  <p class="help-text">You have not logged or completed any donations yet.</p>
+                {% endif %}
+              </div>
+
+              <div class="panel">
+                <h3>Schedule a Blood Donation</h3>
+                <p class="help-text" style="margin-bottom:14px;">
+                  Schedule an upcoming session. Inventory updates automatically once an administrator verifies completion.
+                </p>
+                <form method="post" action="{{ url_for('schedule_donation') }}" class="form-stack">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="sched_units">Units (1–2)</label>
+                      <input id="sched_units" name="units_donated" type="number" min="1" max="2" value="1" required>
+                    </div>
+                    <div class="field">
+                      <label for="sched_comp">Component Type</label>
+                      <select id="sched_comp" name="component_type" required>
+                        {% for c in component_types %}
+                          <option value="{{ c }}">{{ c }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="sched_center">Donation Center</label>
+                    <input id="sched_center" name="donation_center" type="text" required minlength="3" maxlength="120" placeholder="City Blood Center">
+                  </div>
+                  <div class="field">
+                    <label for="sched_date">Preferred Date</label>
+                    <input id="sched_date" name="donation_date" type="date" required>
+                  </div>
+                  <div class="field">
+                    <label for="sched_notes">Notes (Optional)</label>
+                    <input id="sched_notes" name="notes" type="text" maxlength="200" placeholder="Morning slot preferred">
+                  </div>
+                  <button type="submit" class="btn btn-primary">Schedule Donation</button>
+                </form>
+              </div>
+            </div>
+
+          {% elif tab == 'notifications' %}
+            <div class="panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="margin:0;">Donor Notifications</h3>
+                {% if unread_count > 0 %}
+                  <form method="post" action="{{ url_for('mark_all_notifications_read') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-secondary btn-sm">Mark All Read</button>
+                  </form>
+                {% endif %}
+              </div>
+              {% if notifications %}
+                <div class="form-stack">
+                  {% for n in notifications %}
+                    <div class="notification-item {% if not n.is_read %}unread{% endif %}">
+                      <div>
+                        <div style="font-weight:700;">{{ n.title }}</div>
+                        <div style="margin:4px 0; color:var(--ink-secondary);">{{ n.message }}</div>
+                        <div class="help-text">{{ n.created_at }}</div>
+                      </div>
+                      {% if not n.is_read %}
+                        <form method="post" action="{{ url_for('mark_notification_read', notif_id=n.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                          <button type="submit" class="btn btn-secondary btn-sm">Mark Read</button>
+                        </form>
+                      {% else %}
+                        <span class="help-text">Read</span>
+                      {% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="help-text">No notifications yet.</p>
+              {% endif %}
+            </div>
+
+          {% elif tab == 'profile' %}
+            <div class="auth-shell" style="margin-left:0;">
+              <div class="panel">
+                <h3>Donor Profile &amp; Contact Details</h3>
+                <form method="post" action="{{ url_for('update_donor_availability') }}" class="form-stack">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="next_tab" value="profile">
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="prof_avail">Availability</label>
+                      <select id="prof_avail" name="availability" required>
+                        {% for av in availability_states %}
+                          {% if current_user.availability == av %}
+                            <option value="{{ av }}" selected>{{ av }}</option>
+                          {% else %}
+                            <option value="{{ av }}">{{ av }}</option>
+                          {% endif %}
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="prof_bg">Blood Group</label>
+                      <select id="prof_bg" name="blood_group" required>
+                        {% for bg in blood_groups %}
+                          {% if current_user.blood_group == bg %}
+                            <option value="{{ bg }}" selected>{{ bg }}</option>
+                          {% else %}
+                            <option value="{{ bg }}">{{ bg }}</option>
+                          {% endif %}
+                        {% endfor %}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="prof_phone">Phone Number</label>
+                      <input id="prof_phone" name="phone" type="text" value="{{ current_user.phone }}" required>
+                    </div>
+                    <div class="field">
+                      <label for="prof_city">City</label>
+                      <input id="prof_city" name="city" type="text" value="{{ current_user.city }}" required>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+              </div>
+            </div>
+          {% endif %}
+
+        {# ================================================================= #}
+        {# RECIPIENT DASHBOARD                                               #}
+        {# ================================================================= #}
+        {% else %}
+          <nav class="subnav" aria-label="Recipient Sections">
+            <a href="{{ url_for('dashboard', tab='overview') }}" class="{% if tab == 'overview' %}active{% endif %}">Overview &amp; Stock</a>
+            <a href="{{ url_for('dashboard', tab='requests') }}" class="{% if tab == 'requests' %}active{% endif %}">My Blood Requests ({{ requests_list|length }})</a>
+            <a href="{{ url_for('dashboard', tab='notifications') }}" class="{% if tab == 'notifications' %}active{% endif %}">Notifications ({{ unread_count }})</a>
+          </nav>
+
+          {% if tab == 'overview' %}
+            <div class="split-dashboard">
+              <div class="panel">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                  <h3 style="margin:0;">Available Blood Bank Stock</h3>
+                  <a href="{{ url_for('dashboard', tab='requests') }}" class="btn btn-primary btn-sm">Request Blood Units</a>
+                </div>
+                <div class="stock-grid">
+                  {% for item in inventory %}
+                    <div class="stock-cell {{ item.stock_level }}">
+                      <div class="stock-group">{{ item.blood_group }}</div>
+                      <div class="stock-units tabular">{{ item.units_available }}</div>
+                      <div class="stock-state">{{ item.stock_status }}</div>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="panel">
+                <h3>Your Recent Requests</h3>
+                {% if requests_list %}
+                  <ul class="list-clean" style="margin-top:10px;">
+                    {% for r in requests_list[:5] %}
+                      <li>
+                        <span class="tabular">{{ r.id }}</span> — <strong>{{ r.blood_group }}</strong> ({{ r.units_requested }} units)
+                        · <span class="status-text status-{{ r.status }}">{{ r.status }}</span>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                  <div style="margin-top:16px;">
+                    <a href="{{ url_for('dashboard', tab='requests') }}" class="btn btn-secondary btn-sm">Manage Requests</a>
+                  </div>
+                {% else %}
+                  <p class="help-text">You have not submitted any blood requests yet.</p>
+                {% endif %}
+              </div>
+            </div>
+
+          {% elif tab == 'requests' %}
+            <div class="split-dashboard">
+              <div class="panel">
+                <h3>Submitted Blood Requests</h3>
+                {% if requests_list %}
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Request ID</th>
+                          <th>Hospital / Clinic</th>
+                          <th>Group</th>
+                          <th class="num-col">Units</th>
+                          <th>Urgency</th>
+                          <th>Status</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for req in requests_list %}
+                          <tr>
+                            <td>
+                              <div class="tabular"><strong>{{ req.id }}</strong></div>
+                              <div class="help-text">{{ req.created_at }}</div>
+                            </td>
+                            <td>
+                              <div><strong>{{ req.hospital_name }}</strong></div>
+                              {% if req.clinical_notes %}
+                                <div class="help-text">{{ req.clinical_notes }}</div>
+                              {% endif %}
+                            </td>
+                            <td><strong>{{ req.blood_group }}</strong></td>
+                            <td class="num-col">{{ req.units_requested }}</td>
+                            <td><span class="status-text status-{{ req.urgency }}">{{ req.urgency }}</span></td>
+                            <td>
+                              <span class="status-text status-{{ req.status }}">{{ req.status }}</span>
+                              {% if req.decision_note %}
+                                <div class="help-text" style="margin-top:4px;">{{ req.decision_note }}</div>
+                              {% endif %}
+                            </td>
+                            <td>
+                              {% if req.status == 'Pending' %}
+                                <form method="post" action="{{ url_for('cancel_blood_request', req_id=req.id) }}">
+                                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                  <button type="submit" class="btn btn-subtle-red btn-sm">Cancel</button>
+                                </form>
+                              {% else %}
+                                <span class="help-text">Updated {{ req.updated_at }}</span>
+                              {% endif %}
+                            </td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                {% else %}
+                  <p class="help-text">No blood requests submitted yet. Use the form to submit a request.</p>
+                {% endif %}
+              </div>
+
+              <div class="panel">
+                <h3>Submit Blood Request</h3>
+                <p class="help-text" style="margin-bottom:14px;">
+                  Critical and Urgent requests immediately alert administrators and compatible available donors.
+                </p>
+                <form method="post" action="{{ url_for('create_blood_request') }}" class="form-stack">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <div class="field">
+                    <label for="req_hosp">Hospital / Clinical Facility</label>
+                    <input id="req_hosp" name="hospital_name" type="text" required minlength="3" maxlength="140" placeholder="Mercy General Surgical Ward">
+                  </div>
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="req_bg">Blood Group Needed</label>
+                      <select id="req_bg" name="blood_group" required>
+                        {% for bg in blood_groups %}
+                          {% if current_user.blood_group == bg %}
+                            <option value="{{ bg }}" selected>{{ bg }}</option>
+                          {% else %}
+                            <option value="{{ bg }}">{{ bg }}</option>
+                          {% endif %}
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="req_units">Units (1–20)</label>
+                      <input id="req_units" name="units_requested" type="number" min="1" max="20" value="2" required>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="req_urg">Urgency Level</label>
+                    <select id="req_urg" name="urgency" required>
+                      {% for u in urgency_levels %}
+                        <option value="{{ u }}">{{ u }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="req_notes">Clinical Notes (Optional)</label>
+                    <textarea id="req_notes" name="clinical_notes" maxlength="300" placeholder="Crossmatch details, ward number, or delivery timing"></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Submit Request</button>
+                </form>
+              </div>
+            </div>
+
+          {% elif tab == 'notifications' %}
+            <div class="panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="margin:0;">Recipient Notifications</h3>
+                {% if unread_count > 0 %}
+                  <form method="post" action="{{ url_for('mark_all_notifications_read') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-secondary btn-sm">Mark All Read</button>
+                  </form>
+                {% endif %}
+              </div>
+              {% if notifications %}
+                <div class="form-stack">
+                  {% for n in notifications %}
+                    <div class="notification-item {% if not n.is_read %}unread{% endif %}">
+                      <div>
+                        <div style="font-weight:700;">{{ n.title }}</div>
+                        <div style="margin:4px 0; color:var(--ink-secondary);">{{ n.message }}</div>
+                        <div class="help-text">{{ n.created_at }}</div>
+                      </div>
+                      {% if not n.is_read %}
+                        <form method="post" action="{{ url_for('mark_notification_read', notif_id=n.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                          <button type="submit" class="btn btn-secondary btn-sm">Mark Read</button>
+                        </form>
+                      {% else %}
+                        <span class="help-text">Read</span>
+                      {% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="help-text">No notifications yet.</p>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endif %}
+
+      {# =================================================================== #}
+      {# ERROR PAGE                                                          #}
+      {# =================================================================== #}
+      {% elif active_page == 'error' %}
+        <div class="auth-shell">
+          <div class="panel-rose">
+            <p class="kicker">HTTP {{ error_code }}</p>
+            <h2>Request Could Not Be Completed</h2>
+            <p class="lead" style="font-size:0.98rem;">{{ error_message }}</p>
+            <div class="hero-actions" style="margin-bottom:0;">
+              <a href="{{ url_for('home') }}" class="btn btn-primary">Return Home</a>
+              {% if current_user and current_user.role == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Go to Admin Dashboard</a>
+              {% elif current_user %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Go to Dashboard</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>BloodBridge · Blood Bank Resource Management</span>
+      <span>Donor &amp; Recipient Portal · Python Flask &amp; SQLite</span>
+    </div>
+  </footer>
+</body>
+</html>
